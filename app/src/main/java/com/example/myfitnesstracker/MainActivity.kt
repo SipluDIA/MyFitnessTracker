@@ -72,6 +72,13 @@ class MainActivity : ComponentActivity() {
                             sessionManager = sessionManager
                         )
                     }
+                    composable("profile") {
+                        ProfileScreen(
+                            navController = navController,
+                            apiHelper = apiHelper,
+                            sessionManager = sessionManager
+                        )
+                    }
                 }
             }
         }
