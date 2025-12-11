@@ -17,8 +17,10 @@ class APIHelper(private val context: Context) {
         private const val LOGIN_URL = "${BASE_URL}login.php"
         private const val SET_GOAL_URL = "${BASE_URL}setgoal.php"
         private const val VIEW_GOALS_URL = "${BASE_URL}viewgoals.php"
+        private const val PROFILE_URL = "${BASE_URL}profile.php"
     }
 
+    // Register Function
     fun register(
         username: String,
         email: String,
@@ -56,6 +58,7 @@ class APIHelper(private val context: Context) {
         requestQueue.add(request)
     }
 
+    // Login Function
     fun login(
         email: String,
         password: String,
@@ -93,6 +96,7 @@ class APIHelper(private val context: Context) {
         requestQueue.add(request)
     }
 
+    // Set Goal Function
     fun setGoal(
         userId: Int,
         walking: Int,
@@ -132,7 +136,7 @@ class APIHelper(private val context: Context) {
         requestQueue.add(request)
     }
 
-    // New function for viewing goals
+    // View Goals Function
     fun viewGoals(
         userId: Int,
         onSuccess: (List<Goal>) -> Unit,
@@ -178,6 +182,96 @@ class APIHelper(private val context: Context) {
         }
         requestQueue.add(request)
     }
+
+    // Get Profile Function
+    fun getProfile(
+        userId: Int,
+        onSuccess: (Profile?) -> Unit,
+        onError: (String) -> Unit
+    ) {
+        val request = object : StringRequest(
+            Request.Method.POST,
+            PROFILE_URL,
+            { response ->
+                try {
+                    val jsonResponse = JSONObject(response)
+                    if (jsonResponse.getBoolean("success")) {
+                        val exists = jsonResponse.getBoolean("exists")
+                        if (exists) {
+                            val profileJson = jsonResponse.getJSONObject("profile")
+                            val profile = Profile(
+                                age = profileJson.getInt("age"),
+                                gender = profileJson.getString("gender"),
+                                weight = profileJson.getDouble("weight"),
+                                height = profileJson.getDouble("height")
+                            )
+                            onSuccess(profile)
+                        } else {
+                            onSuccess(null)
+                        }
+                    } else {
+                        onError(jsonResponse.getString("message"))
+                    }
+                } catch (e: Exception) {
+                    onError("Error parsing response: ${e.message}")
+                }
+            },
+            { error ->
+                onError(error.message ?: "Network error")
+            }
+        ) {
+            override fun getParams(): Map<String, String> {
+                return hashMapOf(
+                    "user_id" to userId.toString(),
+                    "action" to "get"
+                )
+            }
+        }
+        requestQueue.add(request)
+    }
+
+    // Save Profile Function
+    fun saveProfile(
+        userId: Int,
+        age: Int,
+        gender: String,
+        weight: Double,
+        height: Double,
+        onSuccess: (String) -> Unit,
+        onError: (String) -> Unit
+    ) {
+        val request = object : StringRequest(
+            Request.Method.POST,
+            PROFILE_URL,
+            { response ->
+                try {
+                    val jsonResponse = JSONObject(response)
+                    if (jsonResponse.getBoolean("success")) {
+                        onSuccess(jsonResponse.getString("message"))
+                    } else {
+                        onError(jsonResponse.getString("message"))
+                    }
+                } catch (e: Exception) {
+                    onError("Error parsing response: ${e.message}")
+                }
+            },
+            { error ->
+                onError(error.message ?: "Network error")
+            }
+        ) {
+            override fun getParams(): Map<String, String> {
+                return hashMapOf(
+                    "user_id" to userId.toString(),
+                    "age" to age.toString(),
+                    "gender" to gender,
+                    "weight" to weight.toString(),
+                    "height" to height.toString(),
+                    "action" to "save"
+                )
+            }
+        }
+        requestQueue.add(request)
+    }
 }
 
 // Data class for Goal
@@ -188,4 +282,12 @@ data class Goal(
     val swimming: Int,
     val month: String,
     val monthName: String
+)
+
+// Data class for Profile
+data class Profile(
+    val age: Int,
+    val gender: String,
+    val weight: Double,
+    val height: Double
 )

@@ -61,6 +61,15 @@ fun DashboardScreen(
                 ),
                 actions = {
                     IconButton(
+                        onClick = { navController.navigate("profile") }
+                    ) {
+                        Icon(
+                            Icons.Default.Person,
+                            contentDescription = "Profile",
+                            tint = Color.White
+                        )
+                    }
+                    IconButton(
                         onClick = {
                             sessionManager.logout()
                             navController.navigate("login") {
