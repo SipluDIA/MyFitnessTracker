@@ -1,48 +1,21 @@
 package com.example.myfitnesstracker
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.List
-import androidx.compose.material.icons.filled.AddChart
-import androidx.compose.material.icons.filled.AddCircle
-import androidx.compose.material.icons.filled.CheckCircle // For the checkmark icon
-import androidx.compose.material.icons.filled.ExitToApp   // For the logout icon
-import androidx.compose.material.icons.filled.Leaderboard
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material3.BottomAppBar
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.runtime.Composable
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 
-// Dashboard Screen - Updated with Set Goal button
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DashboardScreen(
@@ -50,6 +23,26 @@ fun DashboardScreen(
     navController: NavHostController
 ) {
     val username = sessionManager.getUsername()
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val apiHelper = remember { APIHelper(context) }
+
+    var progressData by remember { mutableStateOf<ProgressData?>(null) }
+    var isLoadingProgress by remember { mutableStateOf(true) }
+
+    // Load progress data
+    LaunchedEffect(Unit) {
+        val userId = sessionManager.getUserId()
+        apiHelper.getProgress(
+            userId = userId,
+            onSuccess = { data ->
+                progressData = data
+                isLoadingProgress = false
+            },
+            onError = {
+                isLoadingProgress = false
+            }
+        )
+    }
 
     Scaffold(
         topBar = {
@@ -85,53 +78,15 @@ fun DashboardScreen(
                     }
                 }
             )
-        },
-        bottomBar = {
-            BottomAppBar(
-                modifier = Modifier.fillMaxWidth(),
-                containerColor = MaterialTheme.colorScheme.surface,
-                tonalElevation = 4.dp
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceAround,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        IconButton(onClick = { navController.navigate("setgoal")}) {
-                            Icon(painterResource(R.drawable.calender), contentDescription = "Profile")
-                        }
-                        Text("Profile", fontSize = 10.sp)
-                    }
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        IconButton(onClick = { navController.navigate("setgoal") }) {
-                            Icon(painter = painterResource(R.drawable.heart), contentDescription = "Goals")
-                        }
-                        Text("Goals", fontSize = 10.sp)
-                    }
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        IconButton(onClick = { navController.navigate("setgoal") }) {
-                            Icon(painter = painterResource(R.drawable.dashboard), contentDescription = "Activity")
-                        }
-                        Text("Activities", fontSize = 10.sp)
-                    }
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        IconButton(onClick = { navController.navigate("setgoal") }) {
-                            Icon(painter = painterResource(R.drawable.settings), contentDescription = "Progress")
-                        }
-                        Text("Progress", fontSize = 10.sp)
-                    }
-                }
-            }
         }
     ) { paddingValues ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
+                .verticalScroll(rememberScrollState())
                 .padding(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Icon(
                 imageVector = Icons.Default.CheckCircle,
@@ -179,6 +134,53 @@ fun DashboardScreen(
 
             Spacer(modifier = Modifier.height(32.dp))
 
+            // Progress Section
+            if (isLoadingProgress) {
+                CircularProgressIndicator()
+            } else if (progressData?.hasGoals == true) {
+                Text(
+                    text = "This Month's Progress",
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.align(Alignment.Start)
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceEvenly
+                ) {
+                    progressData?.walking?.let {
+                        CircularProgressChart(
+                            activityType = "Walking",
+                            percentage = it.percentage.toFloat(),
+                            calories = it.calories,
+                            color = Color(0xFF4CAF50)
+                        )
+                    }
+
+                    progressData?.running?.let {
+                        CircularProgressChart(
+                            activityType = "Running",
+                            percentage = it.percentage.toFloat(),
+                            calories = it.calories,
+                            color = Color(0xFFFF9800)
+                        )
+                    }
+
+                    progressData?.swimming?.let {
+                        CircularProgressChart(
+                            activityType = "Swimming",
+                            percentage = it.percentage.toFloat(),
+                            calories = it.calories,
+                            color = Color(0xFF2196F3)
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(32.dp))
+            }
+
             // Set Goal Button - Prominent and Eye-catching
             Button(
                 onClick = { navController.navigate("setgoal") },
@@ -194,7 +196,7 @@ fun DashboardScreen(
                 )
             ) {
                 Icon(
-                    Icons.Default.AddCircle,
+                    Icons.Default.FitnessCenter,
                     contentDescription = null,
                     modifier = Modifier.size(28.dp)
                 )
@@ -208,19 +210,48 @@ fun DashboardScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
+            // Track Activity Button - NEW
+            Button(
+                onClick = { navController.navigate("activity") },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(64.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFFFF9800)
+                ),
+                elevation = ButtonDefaults.buttonElevation(
+                    defaultElevation = 4.dp,
+                    pressedElevation = 8.dp
+                )
+            ) {
+                Icon(
+                    Icons.Default.DirectionsRun,
+                    contentDescription = null,
+                    modifier = Modifier.size(28.dp)
+                )
+                Spacer(modifier = Modifier.width(12.dp))
+                Text(
+                    text = "Track Activity",
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
             // Additional action cards
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 OutlinedButton(
-                    onClick = {navController.navigate("viewgoals") },
+                    onClick = { navController.navigate("viewgoals") },
                     modifier = Modifier
                         .weight(1f)
                         .height(48.dp)
                 ) {
                     Icon(
-                        Icons.Default.Leaderboard,
+                        Icons.Default.List,
                         contentDescription = null,
                         modifier = Modifier.size(20.dp)
                     )
@@ -229,20 +260,102 @@ fun DashboardScreen(
                 }
 
                 OutlinedButton(
-                    onClick = { /* Progress */ },
+                    onClick = { navController.navigate("allactivities") },
                     modifier = Modifier
                         .weight(1f)
                         .height(48.dp)
                 ) {
                     Icon(
-                        Icons.Default.AddChart,
+                        Icons.Default.History,
                         contentDescription = null,
                         modifier = Modifier.size(20.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Progress")
+                    Text("Activities")
                 }
             }
         }
+    }
+}
+
+@Composable
+fun CircularProgressChart(
+    activityType: String,
+    percentage: Float,
+    calories: Int,
+    color: Color
+) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier.width(100.dp)
+    ) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier.size(90.dp)
+        ) {
+            // Background Circle
+            androidx.compose.foundation.Canvas(
+                modifier = Modifier.size(90.dp)
+            ) {
+                drawArc(
+                    color = color.copy(alpha = 0.2f),
+                    startAngle = -90f,
+                    sweepAngle = 360f,
+                    useCenter = false,
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(width = 12.dp.toPx())
+                )
+            }
+
+            // Progress Circle
+            androidx.compose.foundation.Canvas(
+                modifier = Modifier.size(90.dp)
+            ) {
+                drawArc(
+                    color = color,
+                    startAngle = -90f,
+                    sweepAngle = (percentage / 100f) * 360f,
+                    useCenter = false,
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(
+                        width = 12.dp.toPx(),
+                        cap = androidx.compose.ui.graphics.StrokeCap.Round
+                    )
+                )
+            }
+
+            // Center Text - Calories
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(
+                    text = "$calories",
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = color
+                )
+                Text(
+                    text = "kcal",
+                    fontSize = 10.sp,
+                    color = Color.Gray
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        // Activity Type
+        Text(
+            text = activityType,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Medium,
+            color = Color.Gray
+        )
+
+        // Percentage
+        Text(
+            text = "${percentage.toInt()}%",
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Bold,
+            color = color
+        )
     }
 }

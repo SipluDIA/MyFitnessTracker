@@ -79,6 +79,20 @@ class MainActivity : ComponentActivity() {
                             sessionManager = sessionManager
                         )
                     }
+                    composable("activity") {
+                        ActivityScreen(
+                            navController = navController,
+                            apiHelper = apiHelper,
+                            sessionManager = sessionManager
+                        )
+                    }
+                    composable("allactivities") {
+                        AllActivitiesScreen(
+                            navController = navController,
+                            apiHelper = apiHelper,
+                            sessionManager = sessionManager
+                        )
+                    }
                 }
             }
         }
