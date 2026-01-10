@@ -1,4 +1,4 @@
-package com.example.myfitnesstracker
+package com.example.myfitnesstracker.ui.screen
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -11,10 +11,14 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
+import com.example.myfitnesstracker.APIHelper
+import com.example.myfitnesstracker.ActivityData
+import com.example.myfitnesstracker.SessionManager
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -277,7 +281,7 @@ fun SummaryCard(
 
 @Composable
 fun SummaryItem(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    icon: ImageVector,
     value: String,
     label: String,
     color: Color
@@ -411,7 +415,7 @@ fun ActivityCard(activity: ActivityData) {
 
 @Composable
 fun StatItem(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    icon: ImageVector,
     label: String,
     value: String,
     color: Color

@@ -1,4 +1,4 @@
-package com.example.myfitnesstracker
+package com.example.myfitnesstracker.ui.screen
 
 import android.Manifest
 import android.annotation.SuppressLint
@@ -18,14 +18,18 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.navigation.NavHostController
+import com.example.myfitnesstracker.APIHelper
+import com.example.myfitnesstracker.SessionManager
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationServices
+import kotlinx.coroutines.delay
 import java.text.SimpleDateFormat
 import java.util.*
 import kotlin.math.atan2
@@ -86,7 +90,7 @@ fun ActivityScreen(
         if (isTracking && startTime != null) {
             while (isTracking) {
                 elapsedTime = System.currentTimeMillis() - startTime!!
-                kotlinx.coroutines.delay(1000)
+                delay(1000)
             }
         }
     }
@@ -410,7 +414,7 @@ fun ActivityScreen(
 
 @Composable
 fun ActivityTypeOption(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    icon: ImageVector,
     text: String,
     selected: Boolean,
     onSelect: () -> Unit,

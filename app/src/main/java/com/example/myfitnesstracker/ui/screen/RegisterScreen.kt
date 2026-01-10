@@ -1,6 +1,8 @@
-package com.example.myfitnesstracker
+package com.example.myfitnesstracker.ui.screen
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -21,13 +23,12 @@ import androidx.compose.material.icons.filled.Lock// For the checkmark icon
 import androidx.compose.material.icons.filled.Email  // For the logout icon
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -36,12 +37,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
+import com.example.myfitnesstracker.APIHelper
+import com.example.myfitnesstracker.R
+import com.example.myfitnesstracker.ui.theme.Green40
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -58,30 +64,24 @@ fun RegisterScreen(
     var errorMessage by remember { mutableStateOf("") }
     var showSuccessDialog by remember { mutableStateOf(false) }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("Create Account") },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    titleContentColor = Color.White
-                )
-            )
-        }
-    ) { paddingValues ->
+    Box(modifier = Modifier.fillMaxSize()) {
+        Image(
+            painter = painterResource(id = R.drawable.bg_img),
+            contentDescription = null,
+            modifier = Modifier.fillMaxSize(),
+            contentScale = ContentScale.Crop // Ensures the image fills the screen
+        )
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(paddingValues)
                 .padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            Icon(
-                imageVector = Icons.Default.Person,
+            Image(
+                painter = painterResource(id = R.drawable.logo),
                 contentDescription = null,
-                modifier = Modifier.size(80.dp),
-                tint = MaterialTheme.colorScheme.primary
+                modifier = Modifier.size(238.dp),
             )
 
             Spacer(modifier = Modifier.height(32.dp))
@@ -89,11 +89,19 @@ fun RegisterScreen(
             OutlinedTextField(
                 value = username,
                 onValueChange = { username = it },
-                label = { Text("Username") },
+                label = { Text("Username", color = Color.White) },
                 leadingIcon = {
-                    Icon(Icons.Default.Person, contentDescription = null)
+                    Icon(Icons.Default.Person, contentDescription = null, tint = Color.White)
                 },
                 modifier = Modifier.fillMaxWidth(),
+                colors = TextFieldDefaults.colors(
+                    focusedContainerColor = Color.Transparent, // Optional: set background color
+                    unfocusedContainerColor = Color.Transparent, // Optional: set background color
+                    focusedIndicatorColor = Color.Green,        // Border color when focused
+                    unfocusedIndicatorColor = Color.White,        // Border color when unfocused
+                    focusedTextColor = Color.White,
+                    unfocusedTextColor = Color.White
+                ),
                 singleLine = true
             )
 
@@ -102,11 +110,22 @@ fun RegisterScreen(
             OutlinedTextField(
                 value = email,
                 onValueChange = { email = it },
-                label = { Text("Email") },
+                label = { Text("Email", color = Color.White) },
                 leadingIcon = {
-                    Icon(Icons.Default.Email, contentDescription = null)
+                    Icon(Icons.Default.Email, contentDescription = null, tint = Color.White)
+                },
+                trailingIcon = {
+                    Icon(Icons.Default.Person, contentDescription = null, tint = Color.White)
                 },
                 modifier = Modifier.fillMaxWidth(),
+                colors = TextFieldDefaults.colors(
+                    focusedContainerColor = Color.Transparent, // Optional: set background color
+                    unfocusedContainerColor = Color.Transparent, // Optional: set background color
+                    focusedIndicatorColor = Color.Green,        // Border color when focused
+                    unfocusedIndicatorColor = Color.White,        // Border color when unfocused
+                    focusedTextColor = Color.White,
+                    unfocusedTextColor = Color.White
+                ),
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
             )
@@ -116,22 +135,31 @@ fun RegisterScreen(
             OutlinedTextField(
                 value = password,
                 onValueChange = { password = it },
-                label = { Text("Password") },
+                label = { Text("Password", color = Color.White) },
                 leadingIcon = {
-                    Icon(Icons.Default.Lock, contentDescription = null)
+                    Icon(Icons.Default.Lock, contentDescription = null, tint = Color.White)
                 },
                 trailingIcon = {
                     IconButton(onClick = { passwordVisible = !passwordVisible }) {
                         Icon(
                             imageVector = if (passwordVisible) Icons.Default.Visibility
                             else Icons.Default.VisibilityOff,
-                            contentDescription = null
+                            contentDescription = null,
+                            tint = Color.White
                         )
                     }
                 },
                 visualTransformation = if (passwordVisible) VisualTransformation.None
                 else PasswordVisualTransformation(),
                 modifier = Modifier.fillMaxWidth(),
+                colors = TextFieldDefaults.colors(
+                    focusedContainerColor = Color.Transparent, // Optional: set background color
+                    unfocusedContainerColor = Color.Transparent, // Optional: set background color
+                    focusedIndicatorColor = Color.Green,        // Border color when focused
+                    unfocusedIndicatorColor = Color.White,        // Border color when unfocused
+                    focusedTextColor = Color.White,
+                    unfocusedTextColor = Color.White
+                ),
                 singleLine = true
             )
 
@@ -140,12 +168,20 @@ fun RegisterScreen(
             OutlinedTextField(
                 value = confirmPassword,
                 onValueChange = { confirmPassword = it },
-                label = { Text("Confirm Password") },
+                label = { Text("Confirm Password", color = Color.White) },
                 leadingIcon = {
-                    Icon(Icons.Default.Lock, contentDescription = null)
+                    Icon(Icons.Default.Lock, contentDescription = null, tint = Color.White)
                 },
                 visualTransformation = PasswordVisualTransformation(),
                 modifier = Modifier.fillMaxWidth(),
+                colors = TextFieldDefaults.colors(
+                    focusedContainerColor = Color.Transparent, // Optional: set background color
+                    unfocusedContainerColor = Color.Transparent, // Optional: set background color
+                    focusedIndicatorColor = Color.Green,        // Border color when focused
+                    unfocusedIndicatorColor = Color.White,        // Border color when unfocused
+                    focusedTextColor = Color.White,
+                    unfocusedTextColor = Color.White
+                ),
                 singleLine = true
             )
 
@@ -191,6 +227,10 @@ fun RegisterScreen(
                         }
                     }
                 },
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Green40,
+                    contentColor = Color.White
+                ),
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(56.dp),
@@ -209,7 +249,7 @@ fun RegisterScreen(
             Spacer(modifier = Modifier.height(16.dp))
 
             TextButton(onClick = { navController.navigate("login") }) {
-                Text("Already have an account? Login")
+                Text("Already have an account? Login", color = Color.White)
             }
         }
 

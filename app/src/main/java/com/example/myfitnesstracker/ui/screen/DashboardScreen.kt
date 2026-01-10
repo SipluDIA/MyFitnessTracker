@@ -1,7 +1,10 @@
-package com.example.myfitnesstracker
+package com.example.myfitnesstracker.ui.screen
 
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -10,10 +13,16 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
+import com.example.myfitnesstracker.APIHelper
+import com.example.myfitnesstracker.ProgressData
+import com.example.myfitnesstracker.SessionManager
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -23,7 +32,7 @@ fun DashboardScreen(
     navController: NavHostController
 ) {
     val username = sessionManager.getUsername()
-    val context = androidx.compose.ui.platform.LocalContext.current
+    val context = LocalContext.current
     val apiHelper = remember { APIHelper(context) }
 
     var progressData by remember { mutableStateOf<ProgressData?>(null) }
@@ -49,7 +58,7 @@ fun DashboardScreen(
             TopAppBar(
                 title = { Text("Dashboard") },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
+                    containerColor = Color.Black,
                     titleContentColor = Color.White
                 ),
                 actions = {
@@ -80,14 +89,40 @@ fun DashboardScreen(
             )
         }
     ) { paddingValues ->
+
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
                 .verticalScroll(rememberScrollState())
                 .padding(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+            horizontalAlignment = Alignment.CenterHorizontally,
+
         ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(Color.Black)
+                    .padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(60.dp)
+                        .background(Color.Gray, shape = CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(text = username.first().toString(), color = Color.White, fontSize = 24.sp,fontWeight = FontWeight.Bold,)
+                }
+
+                Spacer(modifier = Modifier.width(16.dp))
+
+                Column {
+                    Text(text = "Welcome back!", fontSize = 20.sp, color = Color.White)
+                    Text(text = "Hi $username", fontSize = 18.sp, color = Color.White, fontWeight = FontWeight.Bold)
+
+                }
+            }
             Icon(
                 imageVector = Icons.Default.CheckCircle,
                 contentDescription = null,
@@ -114,25 +149,6 @@ fun DashboardScreen(
 
             Spacer(modifier = Modifier.height(48.dp))
 
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer
-                )
-            ) {
-                Column(
-                    modifier = Modifier.padding(24.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(
-                        text = "You are successfully logged in!",
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Medium
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(32.dp))
 
             // Progress Section
             if (isLoadingProgress) {
@@ -294,7 +310,7 @@ fun CircularProgressChart(
             modifier = Modifier.size(90.dp)
         ) {
             // Background Circle
-            androidx.compose.foundation.Canvas(
+            Canvas(
                 modifier = Modifier.size(90.dp)
             ) {
                 drawArc(
@@ -302,12 +318,12 @@ fun CircularProgressChart(
                     startAngle = -90f,
                     sweepAngle = 360f,
                     useCenter = false,
-                    style = androidx.compose.ui.graphics.drawscope.Stroke(width = 12.dp.toPx())
+                    style = Stroke(width = 12.dp.toPx())
                 )
             }
 
             // Progress Circle
-            androidx.compose.foundation.Canvas(
+            Canvas(
                 modifier = Modifier.size(90.dp)
             ) {
                 drawArc(
@@ -315,9 +331,9 @@ fun CircularProgressChart(
                     startAngle = -90f,
                     sweepAngle = (percentage / 100f) * 360f,
                     useCenter = false,
-                    style = androidx.compose.ui.graphics.drawscope.Stroke(
+                    style = Stroke(
                         width = 12.dp.toPx(),
-                        cap = androidx.compose.ui.graphics.StrokeCap.Round
+                        cap = StrokeCap.Round
                     )
                 )
             }
